@@ -65,6 +65,31 @@ it('shows a useful empty state when there are no campus updates', function () {
         ->assertSee('No campus updates yet.');
 });
 
+it('renders the redesigned dashboard overview without losing student navigation or live summary targets', function () {
+    $student = User::factory()->create(['role' => 'student']);
+
+    Notification::create([
+        'type' => 'schedule',
+        'title' => 'Schedule update',
+        'user_id' => $student->id,
+    ]);
+
+    $this->actingAs($student)
+        ->get(route('student.home'))
+        ->assertSuccessful()
+        ->assertSee('student-dashboard-overview', false)
+        ->assertSee('data-notification-filter="schedule"', false)
+        ->assertSee('data-filter-category="schedule"', false)
+        ->assertSee('student-week-days', false)
+        ->assertSee('id="today-classes-count"', false)
+        ->assertSee('id="next-class-time"', false)
+        ->assertSee('id="available-rooms-count"', false)
+        ->assertSee(route('student.checkingRoom'))
+        ->assertSee(route('student.courses'))
+        ->assertSee(route('student.schedule'))
+        ->assertSee(route('student.attendance'));
+});
+
 it('lets an admin publish a campus announcement that students can see', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $student = User::factory()->create(['role' => 'student']);

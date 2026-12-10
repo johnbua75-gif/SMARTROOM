@@ -1,19 +1,13 @@
 @php
 $studentName = optional($student)->name ?? 'Student';
-$studentId = optional($student)->student_id ?? 'N/A';
-$firstName = explode(' ', $studentName)[0];
-$initials = collect(explode(' ', $studentName))->map(fn($word) => strtoupper($word[0]))->join('');
-$stats = [
-    ['icon' => 'bi-book', 'value' => $todayClassesCount ?? 0, 'label' => "Today's Classes", 'color' => 'text-warning'],
-    ['icon' => 'bi-clock', 'value' => $nextClassTime ?? 'N/A', 'label' => 'Next Class', 'color' => 'text-secondary'],
-    ['icon' => 'bi-building', 'value' => $availableRoomsCount ?? 0, 'label' => 'Available Rooms', 'color' => 'text-success', 'id' => 'available-rooms-count'],
-];
-$nav = [
-    ['icon' => 'bi-house', 'label' => 'Home', 'active' => true, 'route' => 'student.home'],
-    ['icon' => 'bi-building', 'label' => 'Rooms', 'active' => false, 'route' => 'student.checkingRoom'],
-    ['icon' => 'bi-clipboard-check', 'label' => 'Attendance', 'active' => false, 'route' => 'student.attendance'],
-    ['icon' => 'bi-person', 'label' => 'Profile', 'active' => false, 'route' => 'student.profile'],
-];
+$firstName = \Illuminate\Support\Str::before($studentName, ' ');
+$hour = now()->hour;
+$greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
+$weekStart = now()->startOfWeek();
+$weekEnd = $weekStart->copy()->addDays(6);
+$weekDays = collect(range(0, 6))->map(fn (int $offset) => $weekStart->copy()->addDays($offset));
+$weekRangeLabel = $weekStart->format('M j').' - '.$weekEnd->format('M j');
+$todaySchedules = collect($todaySchedules ?? []);
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -58,68 +52,37 @@ $nav = [
     main .border { border: 1px solid var(--panel-border) !important; }
     main .shadow-sm { box-shadow: var(--panel-shadow) !important; }
 
-    /* Topbar */
-    .home-topbar-title { font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:1.05rem; color:#0f1729; }
-    .home-topbar-pill {
-      display:inline-flex; align-items:center; gap:6px;
-      font-size:.76rem; font-weight:600; color: var(--navy);
-      background: #f0f2fb; border: 1px solid #e2e6f7;
-      padding: 6px 14px; border-radius: 999px;
-    }
-    .home-topbar-pill i { color: var(--gold-dark, #b7860b); }
-
-    /* ── Hero ─────────────────────────────────────── */
-    .student-home-hero {
-      position:relative; overflow:hidden;
-      margin: 0 -24px 24px; padding: 30px 24px 26px;
-      color:#111827;
-      background:
-        radial-gradient(circle at 88% -10%, rgba(245,197,24,0.14) 0%, transparent 42%),
-        radial-gradient(circle at 4% 120%, rgba(11,22,64,0.05) 0%, transparent 45%),
-        #fff;
-      border-bottom: 1px solid var(--panel-border);
-      box-shadow: 0 1px 0 rgba(15,23,41,.02);
-    }
-    .student-home-hero-copy { position:relative; z-index:1; margin-bottom:24px; display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-    .student-home-hero h1 { color:#0f1729; font-size:1.6rem; margin-bottom:4px; }
-    .student-home-hero h1 span { color: var(--navy); }
-    .student-home-hero .hero-subtitle { color: var(--muted); font-size:.9rem; }
-    .hero-id-chip {
-      display:inline-flex; align-items:center; gap:8px;
-      font-size:.78rem; font-weight:600; color:#374151;
-      background:#fff; border:1px solid var(--panel-border);
-      padding:8px 14px; border-radius:999px; box-shadow: var(--panel-shadow);
-    }
-    .hero-id-chip i { color: var(--navy); }
-
+    .student-dashboard-topbar { margin-bottom: 22px; }
+    .student-dashboard-breadcrumbs { display:flex; align-items:center; gap:9px; margin-bottom:20px; color:#7a849a; font-size:.76rem; }
+    .student-dashboard-breadcrumbs a { color:#596782; text-decoration:none; }
+    .student-dashboard-breadcrumbs a:hover { color:var(--navy); }
+    .student-dashboard-breadcrumbs [aria-current="page"] { color:var(--navy); font-weight:700; }
+    .student-dashboard-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; }
+    .student-dashboard-heading h1 { margin:0; color:#0b1640; font-size:1.55rem; font-weight:800; }
+    .student-dashboard-heading h1 span { color:#1a2f80; }
+    .student-dashboard-heading p { margin:6px 0 0; color:#72809a; font-size:.83rem; }
+    .student-dashboard-heading-action { display:inline-flex; min-height:38px; align-items:center; gap:8px; padding:0 12px; border:1px solid #dfe4ef; border-radius:9px; background:#fff; color:#17265f; font-size:.78rem; font-weight:700; text-decoration:none; white-space:nowrap; }
+    .student-dashboard-heading-action:hover { border-color:#c8d1e4; background:#f8faff; color:#0b1640; }
+    .student-home-hero { margin:0 0 20px; padding:0; overflow:visible; background:transparent; border:0; box-shadow:none; }
     .student-home-stats { position:relative; z-index:1; padding:0; background:transparent; border:none; box-shadow:none; }
-
-    /* ── Stat cards ───────────────────────────────── */
-    .stat-card {
-      border-radius: 16px; border: 1px solid var(--panel-border); background: #fff;
-      box-shadow: var(--panel-shadow); padding: 18px 20px; position:relative; overflow:hidden;
-      transition: all .22s cubic-bezier(.4,0,.2,1);
-    }
-    .stat-card:hover { border-color: #d7dcea; box-shadow: var(--panel-shadow-hover); transform: translateY(-2px); }
-    .stat-card::after {
-      content:''; position:absolute; top:-26px; right:-22px; width:96px; height:96px; border-radius:50%;
-      background: var(--tint, rgba(11,22,64,.05)); pointer-events:none;
-    }
-    .stat-card[data-tone="amber"]  { --tint: rgba(245,197,24,.18); }
-    .stat-card[data-tone="navy"]   { --tint: rgba(11,22,64,.07); }
-    .stat-card[data-tone="green"]  { --tint: rgba(15,157,88,.14); }
-
-    .stat-icon-chip {
-      width: 40px; height: 40px; border-radius: 11px;
-      display:flex; align-items:center; justify-content:center;
-      font-size: 1.05rem; position:relative; z-index:1; margin-bottom: 14px;
-    }
-    .stat-card[data-tone="amber"] .stat-icon-chip { background:#fdf3d6; color:#a9760c; }
-    .stat-card[data-tone="navy"]  .stat-icon-chip { background:#e9ecfa; color: var(--navy); }
-    .stat-card[data-tone="green"] .stat-icon-chip { background:#e2f7ec; color:#0f9d58; }
-
-    .stat-card .stat-value { font-family:'Plus Jakarta Sans',sans-serif; font-size:1.7rem; font-weight:800; color:#0f1729; line-height:1; position:relative; z-index:1; }
-    .stat-card .stat-label { color: var(--muted); font-size:.8rem; font-weight:500; margin-top:6px; position:relative; z-index:1; }
+    .student-home-stats > .row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0; }
+    .student-home-stats > .row > .col-md-4 { width:auto; max-width:none; min-width:0; padding:0; }
+    .stat-card { display:flex; min-height:90px; align-items:center; gap:14px; padding:16px 18px; border:1px solid #e6eaf2; border-radius:13px; background:#fff; box-shadow:0 2px 8px rgba(15,23,42,.04); position:relative; overflow:hidden; transition:all .2s ease; }
+    .stat-card:hover { border-color:#cfd8e8; box-shadow:0 8px 22px rgba(15,23,42,.08); transform:translateY(-1px); }
+    .stat-card::after { content:''; position:absolute; top:-35px; right:-30px; width:95px; height:95px; border-radius:50%; background:var(--tint,rgba(11,22,64,.05)); pointer-events:none; }
+    .stat-card[data-tone="amber"] { --tint:rgba(245,197,24,.13); }
+    .stat-card[data-tone="navy"] { --tint:rgba(37,99,235,.08); }
+    .stat-card[data-tone="green"] { --tint:rgba(15,157,88,.11); }
+    .stat-icon-chip { display:grid; width:42px; height:42px; flex:0 0 42px; place-items:center; margin:0; border-radius:10px; font-size:1rem; position:relative; z-index:1; }
+    .stat-card[data-tone="amber"] .stat-icon-chip { background:#fff2d6; color:#a9760c; }
+    .stat-card[data-tone="navy"] .stat-icon-chip { background:#e9efff; color:#3159b8; }
+    .stat-card[data-tone="green"] .stat-icon-chip { background:#e2f7ec; color:#0f8b50; }
+    .stat-card-copy { min-width:0; position:relative; z-index:1; }
+    .stat-card .stat-label { margin:0 0 4px; color:#74809a; font-size:.72rem; font-weight:600; }
+    .stat-card .stat-value { color:#0b1640; font-family:'Plus Jakarta Sans',sans-serif; font-size:1.38rem; font-weight:800; line-height:1.15; }
+    .stat-card .stat-note { margin-top:3px; color:#7c879c; font-size:.68rem; }
+    .stat-card-link { color:inherit; text-decoration:none; }
+    .stat-card-link:hover { color:inherit; }
 
     /* ── Next Class Banner ────────────────────────── */
     .next-banner {
@@ -267,6 +230,77 @@ $nav = [
       .student-notification-header { padding: 16px; }
     }
     @media (max-width: 768px) { #sidebar { width: 100%; min-height: auto; } body > .d-flex { display: block !important; } main { padding: 1.25rem !important; } }
+    .student-dashboard-overview { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(270px,.9fr); align-items:start; gap:18px; margin-bottom:22px; }
+    .student-notification-panel { margin-bottom:0; border:1px solid #e4e9f2; border-radius:14px; background:#fff; box-shadow:0 3px 12px rgba(15,23,42,.04); }
+    .student-notification-header { padding:17px 18px 14px; align-items:flex-start; border-bottom:1px solid #edf0f5; }
+    .student-notification-heading h2 { margin:0; color:#0b1640; font-size:.94rem; font-weight:800; }
+    .student-notification-heading p { margin:4px 0 0; color:#7a849a; font-size:.7rem; }
+    .student-notification-badge { padding:5px 9px; border:0; background:#e9efff; color:#3159b8; font-size:.65rem; letter-spacing:0; text-transform:none; white-space:nowrap; }
+    .student-notification-filters { display:flex; gap:6px; padding:11px 16px; overflow-x:auto; border-bottom:1px solid #edf0f5; scrollbar-width:thin; }
+    .student-notification-filter { display:inline-flex; min-height:29px; align-items:center; gap:5px; padding:4px 9px; border:1px solid #e2e7f0; border-radius:999px; background:#fff; color:#58657d; font-size:.67rem; font-weight:600; white-space:nowrap; cursor:pointer; }
+    .student-notification-filter:hover:not(:disabled) { border-color:#c8d2e5; color:#17265f; }
+    .student-notification-filter:disabled { opacity:.45; cursor:not-allowed; }
+    .student-notification-filter.is-active { border-color:#0b1640; background:#0b1640; color:#fff; }
+    .student-notification-filter:focus-visible { outline:3px solid #9db5f7; outline-offset:2px; }
+    .student-notification-grid { display:block; padding:0; }
+    .student-notification-item { display:flex; gap:12px; align-items:flex-start; padding:14px 18px; border:0; border-bottom:1px solid #edf0f5; border-radius:0; background:#fff; transition:background .15s ease; }
+    .student-notification-item:last-child { border-bottom:0; }
+    .student-notification-item:hover { transform:none; border-color:#edf0f5; background:#f9faff; box-shadow:none; }
+    .student-notification-item[data-type="schedule"] { background:#fff9eb; }
+    .student-notification-item[data-type="schedule"]:hover { background:#fff5dd; }
+    .student-notification-item[hidden] { display:none !important; }
+    .student-notification-icon { width:34px; height:34px; flex:0 0 34px; border-radius:9px; }
+    .student-notification-title { margin-bottom:3px; color:#17233f; font-size:.78rem; }
+    .student-notification-body { color:#6f7d96; font-size:.7rem; line-height:1.5; }
+    .student-notification-meta { margin-top:5px; padding:0; border:0; background:transparent; color:#52617d; font-size:.63rem; font-weight:600; }
+    .student-notification-empty { padding:28px 16px; color:#77839a; font-size:.78rem; }
+    .student-notification-empty i { font-size:1.2rem; }
+    .student-week-card { padding:17px 16px 16px; border:1px solid #e4e9f2; border-radius:14px; background:#fff; box-shadow:0 3px 12px rgba(15,23,42,.04); }
+    .student-week-card-header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px; }
+    .student-week-card-header h2 { margin:0; color:#0b1640; font-size:.94rem; font-weight:800; }
+    .student-week-range { color:#71809b; font-size:.66rem; }
+    .student-week-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; margin-bottom:16px; }
+    .student-week-day { display:flex; min-height:48px; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:1px solid transparent; border-radius:9px; color:#5f6e88; }
+    .student-week-day span { font-size:.59rem; }
+    .student-week-day strong { color:#0b1640; font-size:.68rem; font-weight:700; }
+    .student-week-day.is-today { border-color:#0b1640; background:#0b1640; color:#d5defd; box-shadow:0 4px 10px rgba(11,22,64,.16); }
+    .student-week-day.is-today strong { color:#fff; }
+    .student-week-content { display:flex; min-height:126px; flex-direction:column; align-items:center; justify-content:center; padding:15px 12px; border:1px dashed #dfe5ef; border-radius:11px; text-align:center; }
+    .student-week-content-icon { display:grid; width:32px; height:32px; place-items:center; margin-bottom:8px; border-radius:9px; background:#f0f3fa; color:#74809a; }
+    .student-week-content h3 { margin:0; color:#17233f; font-size:.78rem; font-weight:800; }
+    .student-week-content p { max-width:225px; margin:5px 0 12px; color:#74809a; font-size:.67rem; line-height:1.5; }
+    .student-week-action { display:inline-flex; min-height:34px; align-items:center; justify-content:center; padding:0 13px; border-radius:8px; background:#0b1640; color:#fff; font-size:.68rem; font-weight:700; text-decoration:none; }
+    .student-week-action:hover { background:#1a2f80; color:#fff; }
+    .student-week-scheduled { margin:0 0 12px; color:#52617d; font-size:.72rem; }
+    .student-week-scheduled strong { color:#0b1640; }
+    .student-week-content .student-week-action-secondary { background:#eef2fb; color:#17265f; }
+    .student-week-content .student-week-action-secondary:hover { background:#e1e8f7; color:#0b1640; }
+    @media (max-width: 1000px) { .student-dashboard-overview { grid-template-columns:minmax(0,1.25fr) minmax(250px,.85fr); gap:14px; } }
+    @media (max-width: 820px) { .student-dashboard-overview { grid-template-columns:1fr; } }
+    @media (max-width: 768px) {
+      .student-dashboard-topbar { margin-bottom:18px; }
+      .student-dashboard-breadcrumbs { margin-bottom:15px; }
+      .student-dashboard-heading { align-items:flex-start; }
+      .student-dashboard-heading h1 { font-size:1.3rem; }
+      .student-home-hero { margin:0 0 18px; padding:0; }
+      .student-home-stats > .row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+      .student-home-stats > .row > .col-md-4:last-child { grid-column:1 / -1; }
+      .student-home-stats .stat-card { min-height:78px; padding:12px; }
+      .student-home-stats .stat-icon-chip { width:36px; height:36px; flex-basis:36px; margin:0; }
+      .student-home-stats .stat-card .stat-value { font-size:1.2rem; }
+      .student-home-stats .stat-card .stat-label { min-height:0; margin:0 0 3px; font-size:.67rem; }
+      .student-notification-header { padding:15px 14px 12px; }
+      .student-notification-item { padding:13px 14px; }
+      .student-notification-filters { padding:10px 12px; }
+    }
+    @media (max-width: 520px) {
+      .student-dashboard-heading { flex-direction:column; gap:12px; }
+      .student-dashboard-heading-action { min-height:36px; }
+      .student-home-stats > .row { grid-template-columns:1fr; }
+      .student-home-stats > .row > .col-md-4:last-child { grid-column:auto; }
+      .student-home-stats .stat-card { min-height:72px; }
+      .student-week-card { padding:15px 12px 12px; }
+    }
   </style>
   <style>
     .is-summary-loading { color: transparent !important; min-width: 2.5rem; min-height: 2rem; border-radius: 6px; background: linear-gradient(90deg,#f3f4f6 25%,#fff 50%,#f3f4f6 75%); background-size: 200% 100%; animation: summarySkeleton 1.35s ease-in-out infinite; }
@@ -283,93 +317,153 @@ $nav = [
   <!-- Main -->
   <main class="flex-grow-1 p-4">
 
-    <!-- Topbar -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <div class="home-topbar-title">Home</div>
-        <small class="text-muted">{{ now()->format('l, F j, Y') }}</small>
-      </div>
-      <span class="home-topbar-pill"><i class="bi bi-person-check"></i>Student dashboard</span>
-    </div>
-
-    <section class="student-home-hero">
-      <div class="student-home-hero-copy">
+    <header class="student-dashboard-topbar">
+      <nav class="student-dashboard-breadcrumbs" aria-label="Breadcrumb">
+        <a href="{{ route('student.home') }}">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Dashboard</span>
+      </nav>
+      <div class="student-dashboard-heading">
         <div>
-          <h1 class="fw-bold mb-0">Good morning, <span>{{ $firstName }}</span>!</h1>
-          <p class="hero-subtitle mb-0">Here's your schedule for today</p>
+          <h1>{{ $greeting }}, <span>{{ $firstName }}</span></h1>
+          <p>{{ now()->format('l, F j, Y') }} · {{ ($todayClassesCount ?? 0) > 0 ? 'You have '.($todayClassesCount ?? 0).' classes scheduled today.' : 'Your schedule is clear today.' }}</p>
         </div>
-        <span class="hero-id-chip"><i class="bi bi-person-vcard"></i>{{ $studentId }}</span>
+        <a href="{{ route('student.schedule') }}" class="student-dashboard-heading-action"><i class="bi bi-calendar3" aria-hidden="true"></i>View schedule</a>
       </div>
+    </header>
+
+    <section class="student-home-hero" aria-label="Today's overview">
       <div class="student-home-stats">
         <div class="row g-3 mb-0">
           <div class="col-md-4">
             <div class="stat-card" data-tone="amber">
               <div class="stat-icon-chip"><i class="bi bi-book"></i></div>
-              <div class="stat-value" id="today-classes-count">{{ $todayClassesCount ?? 0 }}</div>
-              <div class="stat-label">Today's Classes</div>
+              <div class="stat-card-copy">
+                <div class="stat-label">Today's classes</div>
+                <div class="stat-value" id="today-classes-count">{{ $todayClassesCount ?? 0 }}</div>
+                <div class="stat-note" id="today-classes-note">{{ ($todayClassesCount ?? 0) > 0 ? 'See your day’s schedule' : 'Nothing scheduled' }}</div>
+              </div>
             </div>
           </div>
           <div class="col-md-4">
             <div class="stat-card" data-tone="navy">
               <div class="stat-icon-chip"><i class="bi bi-clock"></i></div>
-              <div class="stat-value" id="next-class-time">{{ $nextClassTime ?? 'N/A' }}</div>
-              <div class="stat-label">Next Class</div>
+              <div class="stat-card-copy">
+                <div class="stat-label">Next class</div>
+                <div class="stat-value" id="next-class-time">{{ $nextClassTime ?? 'N/A' }}</div>
+                <div class="stat-note" id="next-class-note">{{ ($nextClassTime ?? 'N/A') === 'N/A' ? 'No upcoming class found' : 'Your next scheduled class' }}</div>
+              </div>
             </div>
           </div>
           <div class="col-md-4">
-            <div class="stat-card" data-tone="green">
+            <a href="{{ route('student.checkingRoom') }}" class="stat-card stat-card-link" data-tone="green">
               <div class="stat-icon-chip"><i class="bi bi-building"></i></div>
-              <div class="stat-value" id="available-rooms-count">{{ $availableRoomsCount ?? 0 }}</div>
-              <div class="stat-label">Available Rooms</div>
-            </div>
+              <div class="stat-card-copy">
+                <div class="stat-label">Available rooms</div>
+                <div class="stat-value" id="available-rooms-count">{{ $availableRoomsCount ?? 0 }}</div>
+                <div class="stat-note">Browse rooms <i class="bi bi-arrow-right" aria-hidden="true"></i></div>
+              </div>
+            </a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="student-notification-panel" aria-label="Student notifications">
-      <div class="student-notification-header">
-        <h2>Campus updates</h2>
-        <span class="student-notification-badge"><i class="bi bi-bell-fill"></i> {{ $studentNotifications->count() }} updates</span>
-      </div>
-      <div class="student-notification-grid">
-        @forelse ($studentNotifications as $notification)
-          @php
-            $notificationType = strtolower((string) $notification->type);
-            $notificationCategory = match (true) {
-              str_contains($notificationType, 'schedule'), str_contains($notificationType, 'class_cancel') => 'schedule',
-              str_contains($notificationType, 'room'), str_contains($notificationType, 'reservation') => 'room',
-              str_contains($notificationType, 'attendance') => 'attendance',
-              str_contains($notificationType, 'announcement') => 'announcement',
-              default => 'info',
-            };
-            $notificationIcon = match ($notificationCategory) {
-              'schedule' => str_contains($notificationType, 'cancel') ? 'bi-calendar-x' : 'bi-calendar3',
-              'room' => 'bi-door-open',
-              'attendance' => 'bi-clipboard-check',
-              'announcement' => 'bi-megaphone',
-              default => 'bi-info-circle',
-            };
-            $notificationLabel = ucfirst($notificationCategory === 'info' ? 'update' : $notificationCategory);
-          @endphp
-          <article class="student-notification-item" data-type="{{ $notificationCategory }}">
-            <div class="student-notification-icon"><i class="bi {{ $notificationIcon }}"></i></div>
-            <div class="student-notification-content">
-              <div class="student-notification-title">{{ $notification->title }}</div>
-              @if ($notification->body)
-                <div class="student-notification-body">{{ $notification->body }}</div>
-              @endif
-              <span class="student-notification-meta">{{ $notificationLabel }} · {{ $notification->created_at?->diffForHumans() }}</span>
-            </div>
-          </article>
-        @empty
-          <div class="student-notification-empty">
-            <i class="bi bi-bell-slash" aria-hidden="true"></i>
-            <div>No campus updates yet.</div>
+    <div class="student-dashboard-overview">
+      <section class="student-notification-panel" aria-label="Student notifications">
+        <div class="student-notification-header">
+          <div class="student-notification-heading">
+            <h2>Campus updates</h2>
+            <p>Latest first</p>
           </div>
-        @endforelse
-      </div>
-    </section>
+          <span class="student-notification-badge"><i class="bi bi-bell-fill" aria-hidden="true"></i>{{ $studentNotifications->count() }} updates</span>
+        </div>
+        <div class="student-notification-filters" role="group" aria-label="Filter campus updates">
+          <button type="button" class="student-notification-filter is-active" data-notification-filter="all" aria-pressed="true">All <span data-filter-count="all">{{ $studentNotifications->count() }}</span></button>
+          <button type="button" class="student-notification-filter" data-notification-filter="schedule" aria-pressed="false">Schedule <span data-filter-count="schedule">0</span></button>
+          <button type="button" class="student-notification-filter" data-notification-filter="rooms" aria-pressed="false">Rooms <span data-filter-count="rooms">0</span></button>
+          <button type="button" class="student-notification-filter" data-notification-filter="general" aria-pressed="false">General <span data-filter-count="general">0</span></button>
+        </div>
+        <div class="student-notification-grid" id="studentNotificationList">
+          @forelse ($studentNotifications as $notification)
+            @php
+              $notificationType = strtolower((string) $notification->type);
+              $notificationCategory = match (true) {
+                str_contains($notificationType, 'schedule'), str_contains($notificationType, 'class_cancel') => 'schedule',
+                str_contains($notificationType, 'room'), str_contains($notificationType, 'reservation') => 'room',
+                str_contains($notificationType, 'attendance') => 'attendance',
+                str_contains($notificationType, 'announcement') => 'announcement',
+                default => 'info',
+              };
+              $notificationFilterCategory = match ($notificationCategory) {
+                'schedule' => 'schedule',
+                'room' => 'rooms',
+                default => 'general',
+              };
+              $notificationIcon = match ($notificationCategory) {
+                'schedule' => str_contains($notificationType, 'cancel') ? 'bi-calendar-x' : 'bi-calendar3',
+                'room' => 'bi-door-open',
+                'attendance' => 'bi-clipboard-check',
+                'announcement' => 'bi-megaphone',
+                default => 'bi-info-circle',
+              };
+              $notificationLabel = ucfirst($notificationCategory === 'info' ? 'update' : $notificationCategory);
+            @endphp
+            <article class="student-notification-item" data-type="{{ $notificationCategory }}" data-filter-category="{{ $notificationFilterCategory }}">
+              <div class="student-notification-icon"><i class="bi {{ $notificationIcon }}" aria-hidden="true"></i></div>
+              <div class="student-notification-content">
+                <div class="student-notification-title">{{ $notification->title }}</div>
+                @if ($notification->body)
+                  <div class="student-notification-body">{{ $notification->body }}</div>
+                @endif
+                <span class="student-notification-meta">{{ $notificationLabel }} · {{ $notification->created_at?->diffForHumans() }}</span>
+              </div>
+            </article>
+          @empty
+            <div class="student-notification-empty">
+              <i class="bi bi-bell-slash" aria-hidden="true"></i>
+              <div>No campus updates yet.</div>
+            </div>
+          @endforelse
+        </div>
+        <div class="student-notification-empty" id="studentNotificationFilterEmpty" hidden>
+          <i class="bi bi-filter-circle" aria-hidden="true"></i>
+          <div>No updates in this category.</div>
+        </div>
+      </section>
+
+      <aside class="student-week-card" aria-labelledby="studentWeekHeading">
+        <div class="student-week-card-header">
+          <h2 id="studentWeekHeading">Today</h2>
+          <span class="student-week-range">{{ $weekRangeLabel }}</span>
+        </div>
+        <div class="student-week-days" aria-label="This week">
+          @foreach ($weekDays as $weekDay)
+            <div class="student-week-day {{ $weekDay->isToday() ? 'is-today' : '' }}" aria-label="{{ $weekDay->format('l, F j') }}" @if ($weekDay->isToday()) aria-current="date" @endif>
+              <span aria-hidden="true">{{ substr($weekDay->format('D'), 0, 1) }}</span>
+              <strong>{{ $weekDay->format('j') }}</strong>
+            </div>
+          @endforeach
+        </div>
+        <div class="student-week-content">
+          @if ($todaySchedules->isEmpty())
+            <div class="student-week-content-icon"><i class="bi bi-calendar-check" aria-hidden="true"></i></div>
+            <h3>No classes today</h3>
+            <p>{{ ($availableRoomsCount ?? 0) > 0 ? 'Need a place to study? '.$availableRoomsCount.' rooms are available right now.' : 'Your schedule is clear for today.' }}</p>
+            @if (($availableRoomsCount ?? 0) > 0)
+              <a href="{{ route('student.checkingRoom') }}" class="student-week-action">Find a room</a>
+            @else
+              <a href="{{ route('student.schedule') }}" class="student-week-action">View schedule</a>
+            @endif
+          @else
+            <div class="student-week-content-icon"><i class="bi bi-calendar2-check" aria-hidden="true"></i></div>
+            <h3>{{ $todaySchedules->count() }} {{ $todaySchedules->count() === 1 ? 'class' : 'classes' }} scheduled today</h3>
+            <p>Next class: {{ $nextClassTime ?? 'N/A' }}. Open your schedule for room and instructor details.</p>
+            <a href="{{ route('student.schedule') }}" class="student-week-action student-week-action-secondary">View schedule</a>
+          @endif
+        </div>
+      </aside>
+    </div>
 
     <!-- Next Class Banner -->
     @if (!empty($todaySchedules) && $todaySchedules->count() > 0)
@@ -474,9 +568,53 @@ $nav = [
 </div>
 <script>
   (function () {
+    var filters = Array.from(document.querySelectorAll('[data-notification-filter]'));
+    var notifications = Array.from(document.querySelectorAll('.student-notification-item'));
+    var emptyState = document.getElementById('studentNotificationFilterEmpty');
+
+    if (filters.length === 0) return;
+
+    var counts = notifications.reduce(function (result, notification) {
+      var category = notification.dataset.filterCategory;
+      result[category] = (result[category] || 0) + 1;
+      return result;
+    }, {});
+
+    filters.forEach(function (button) {
+      var filter = button.dataset.notificationFilter;
+      var count = filter === 'all' ? notifications.length : (counts[filter] || 0);
+      var countElement = button.querySelector('[data-filter-count]');
+      if (countElement) countElement.textContent = String(count);
+      button.disabled = filter !== 'all' && count === 0;
+
+      button.addEventListener('click', function () {
+        var visibleCount = 0;
+        filters.forEach(function (candidate) {
+          var isActive = candidate === button;
+          candidate.classList.toggle('is-active', isActive);
+          candidate.setAttribute('aria-pressed', String(isActive));
+        });
+
+        notifications.forEach(function (notification) {
+          var isVisible = filter === 'all' || notification.dataset.filterCategory === filter;
+          notification.hidden = !isVisible;
+          if (isVisible) visibleCount += 1;
+        });
+
+        if (emptyState) {
+          emptyState.hidden = visibleCount > 0 || notifications.length === 0;
+        }
+      });
+    });
+  })();
+</script>
+<script>
+  (function () {
     var todayClassesCount = document.getElementById('today-classes-count');
     var nextClassTime = document.getElementById('next-class-time');
     var availableRoomsCount = document.getElementById('available-rooms-count');
+    var todayClassesNote = document.getElementById('today-classes-note');
+    var nextClassNote = document.getElementById('next-class-note');
     var homeSummaryLoaded = false;
 
     async function refreshHomeSummary() {
@@ -509,6 +647,8 @@ $nav = [
         if (todayClassesCount) todayClassesCount.textContent = String(payload.today_classes);
         if (nextClassTime) nextClassTime.textContent = payload.next_class;
         if (availableRoomsCount) availableRoomsCount.textContent = String(payload.available_rooms);
+        if (todayClassesNote) todayClassesNote.textContent = payload.today_classes > 0 ? 'See your day’s schedule' : 'Nothing scheduled';
+        if (nextClassNote) nextClassNote.textContent = payload.next_class === 'N/A' ? 'No upcoming class found' : 'Your next scheduled class';
         [todayClassesCount, nextClassTime, availableRoomsCount].forEach(function (element) {
           element?.classList.remove('is-summary-loading');
         });
