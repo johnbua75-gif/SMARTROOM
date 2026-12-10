@@ -48,7 +48,8 @@ it('does not count official class schedules as my reservations on the faculty da
         ->get('/faculty_dashboard');
 
     $response->assertOk()
-        ->assertDontSee('href="'.route('faculty.reservations').'"', false);
+        ->assertDontSee('href="'.route('faculty.reservations').'"', false)
+        ->assertDontSee('href="'.route('faculty.profile').'"', false);
 
     expect($response->getContent())
         ->toMatch('/<div class="stat-card blue">.*?<span class="stat-title">My Reservations<\/span>.*?<div class="stat-value">0<\/div>/s');

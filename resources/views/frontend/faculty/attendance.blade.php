@@ -437,7 +437,6 @@ $attendanceCards = collect($courses ?? [])->map(function ($course) {
         <span class="nav-icon"><i class="fas fa-chart-bar"></i></span>Reports
       </a>
     </li>
-    <li><a href="{{ route('faculty.profile') }}" class="{{ Request::routeIs('faculty.profile') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-user"></i></span>My profile</a></li>
   </ul>
 
   <div class="sidebar-footer">

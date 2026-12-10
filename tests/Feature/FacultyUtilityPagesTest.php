@@ -48,6 +48,7 @@ it('shows faculty reservations with a link to room booking', function () {
         ->assertOk()
         ->assertSee('My reservations')
         ->assertDontSee('href="'.route('faculty.reservations').'"', false)
+        ->assertDontSee('href="'.route('faculty.profile').'"', false)
         ->assertSee(route('faculty.rooms'));
 
     actingAs($faculty)

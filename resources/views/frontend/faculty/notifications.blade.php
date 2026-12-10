@@ -108,7 +108,6 @@
         <li><a href="{{ route('faculty.rfid.verification') }}" class="{{ Request::is('rfid-verification') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-id-card"></i></span>RFID</a></li>
         <li><a href="{{ route('faculty.notifications') }}" class="active"><span class="nav-icon"><i class="fas fa-bell"></i></span>Notifications</a></li>
         <li><a href="{{ url('/reports') }}" class="{{ Request::is('reports*') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-chart-bar"></i></span>Reports</a></li>
-        <li><a href="{{ route('faculty.profile') }}" class="{{ Request::routeIs('faculty.profile') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-user"></i></span>My profile</a></li>
     </ul>
     <div class="sidebar-footer"><div class="user-widget"><div class="user-avatar">{{ htmlspecialchars($facultyInitials) }}</div><div class="user-widget-info"><div class="user-widget-name">{{ htmlspecialchars($facultyName) }}</div><div class="user-widget-role">{{ htmlspecialchars($facultyDept) }}</div></div></div><form method="POST" action="{{ url('/logout') }}">@csrf<button type="submit" class="sidebar-logout-btn"><i class="fas fa-arrow-right-from-bracket"></i>Sign Out</button></form></div>
 </aside>
@@ -124,7 +123,6 @@
             <a class="mobile-menu-link" href="{{ route('faculty.rfid.verification') }}"><i class="fas fa-id-card" aria-hidden="true"></i>RFID</a>
             <a class="mobile-menu-link active" href="{{ route('faculty.notifications') }}" aria-current="page"><i class="fas fa-bell" aria-hidden="true"></i>Notifications</a>
             <a class="mobile-menu-link" href="{{ route('faculty.reports') }}"><i class="fas fa-chart-bar" aria-hidden="true"></i>Reports</a>
-            <a class="mobile-menu-link" href="{{ route('faculty.profile') }}"><i class="fas fa-user" aria-hidden="true"></i>My profile</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="mobile-menu-link"><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>Sign out</button>

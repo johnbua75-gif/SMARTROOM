@@ -38,7 +38,6 @@
       <a href="{{ route('faculty.rfid.verification') }}"><i class="fas fa-id-card" aria-hidden="true"></i>RFID</a>
       <a href="{{ route('faculty.notifications') }}"><i class="fas fa-bell" aria-hidden="true"></i>Notifications</a>
       <a href="{{ route('faculty.reports') }}"><i class="fas fa-chart-bar" aria-hidden="true"></i>Reports</a>
-      <a href="{{ route('faculty.profile') }}" @class(['active' => request()->routeIs('faculty.profile')])><i class="fas fa-user" aria-hidden="true"></i>My profile</a>
       <form method="POST" action="{{ route('logout') }}">
         @csrf
         <button type="submit" class="utility-mobile-panel-link"><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>Sign out</button>
@@ -60,7 +59,6 @@
     <li><a href="{{ route('faculty.rfid.verification') }}"><i class="fas fa-id-card" aria-hidden="true"></i>RFID</a></li>
     <li><a href="{{ route('faculty.notifications') }}"><i class="fas fa-bell" aria-hidden="true"></i>Notifications</a></li>
     <li><a href="{{ route('faculty.reports') }}"><i class="fas fa-chart-bar" aria-hidden="true"></i>Reports</a></li>
-    <li><a href="{{ route('faculty.profile') }}" @class(['active' => request()->routeIs('faculty.profile')])><i class="fas fa-user" aria-hidden="true"></i>My profile</a></li>
   </ul>
   <div class="utility-sidebar-footer">
     <div class="utility-user-name">{{ request()->user()?->name }}</div>

@@ -622,7 +622,6 @@ body.faculty-sidebar-collapsed .faculty-sidebar-toggle{right:-13px;transform:tra
       <a class="fac-mobile-link {{ request()->routeIs('faculty.rfid.verification') ? 'active' : '' }}" href="{{ route('faculty.rfid.verification') }}"><i class="fas fa-id-card" aria-hidden="true"></i>RFID</a>
       <a class="fac-mobile-link {{ request()->routeIs('faculty.notifications') ? 'active' : '' }}" href="{{ route('faculty.notifications') }}"><i class="fas fa-bell" aria-hidden="true"></i>Notifications</a>
       <a class="fac-mobile-link {{ request()->routeIs('faculty.reports') ? 'active' : '' }}" href="{{ route('faculty.reports') }}"><i class="fas fa-chart-bar" aria-hidden="true"></i>Reports</a>
-      <a class="fac-mobile-link {{ request()->routeIs('faculty.profile') ? 'active' : '' }}" href="{{ route('faculty.profile') }}"><i class="fas fa-user" aria-hidden="true"></i>My profile</a>
       <form method="POST" action="{{ route('logout') }}">
         @csrf
         <button type="submit" class="fac-mobile-link"><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>Sign out</button>
