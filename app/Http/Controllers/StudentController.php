@@ -490,16 +490,16 @@ class StudentController extends Controller
     /**
      * Show student profile.
      */
-    public function profile()
+    public function profile(): View|RedirectResponse
     {
-        $user = Auth::user();
+        $account = Auth::user();
 
-        if (! $user) {
+        if (! $account) {
             return redirect()->route('auth.login');
         }
 
-        $student = Student::where('user_id', $user->id)->first();
+        $student = Student::query()->where('user_id', $account->id)->first();
 
-        return view('frontend.student.profile', compact('student'));
+        return view('frontend.student.profile', compact('account', 'student'));
     }
 }
