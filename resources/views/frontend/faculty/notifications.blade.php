@@ -100,7 +100,6 @@
     <ul class="sidebar-nav">
         <li><a href="{{ url('/faculty_dashboard') }}" class="{{ Request::is('faculty_dashboard') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-chart-line"></i></span>Dashboard</a></li>
         <li><a href="{{ url('/rooms') }}" class="{{ Request::is('rooms*') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-door-open"></i></span>Rooms</a></li>
-        <li><a href="{{ route('faculty.reservations') }}" class="{{ Request::routeIs('faculty.reservations') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-calendar-check"></i></span>Reservations</a></li>
         <li><a href="{{ url('/faculty-schedule') }}" class="{{ Request::is('faculty-schedule') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-clock"></i></span>Schedule</a></li>
         <li><a href="{{ url('/attendance') }}" class="{{ Request::is('attendance*') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-clipboard-check"></i></span>Attendance</a></li>
     </ul>
@@ -120,7 +119,6 @@
         <div class="mobile-menu-panel">
             <a class="mobile-menu-link" href="{{ route('faculty.dashboard') }}"><i class="fas fa-chart-line" aria-hidden="true"></i>Dashboard</a>
             <a class="mobile-menu-link" href="{{ route('faculty.rooms') }}"><i class="fas fa-door-open" aria-hidden="true"></i>Rooms</a>
-            <a class="mobile-menu-link" href="{{ route('faculty.reservations') }}"><i class="fas fa-calendar-check" aria-hidden="true"></i>Reservations</a>
             <a class="mobile-menu-link" href="{{ route('faculty.schedule') }}"><i class="fas fa-clock" aria-hidden="true"></i>Schedule</a>
             <a class="mobile-menu-link" href="{{ route('faculty.attendance') }}"><i class="fas fa-clipboard-check" aria-hidden="true"></i>Attendance</a>
             <a class="mobile-menu-link" href="{{ route('faculty.rfid.verification') }}"><i class="fas fa-id-card" aria-hidden="true"></i>RFID</a>

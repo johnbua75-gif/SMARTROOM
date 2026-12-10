@@ -33,7 +33,6 @@
     <div class="utility-mobile-panel">
       <a href="{{ route('faculty.dashboard') }}"><i class="fas fa-chart-line" aria-hidden="true"></i>Dashboard</a>
       <a href="{{ route('faculty.rooms') }}"><i class="fas fa-door-open" aria-hidden="true"></i>Rooms</a>
-      <a href="{{ route('faculty.reservations') }}" @class(['active' => request()->routeIs('faculty.reservations')])><i class="fas fa-calendar-check" aria-hidden="true"></i>Reservations</a>
       <a href="{{ route('faculty.schedule') }}"><i class="fas fa-clock" aria-hidden="true"></i>Schedule</a>
       <a href="{{ route('faculty.attendance') }}"><i class="fas fa-clipboard-check" aria-hidden="true"></i>Attendance</a>
       <a href="{{ route('faculty.rfid.verification') }}"><i class="fas fa-id-card" aria-hidden="true"></i>RFID</a>
@@ -56,7 +55,6 @@
   <ul class="utility-nav">
     <li><a href="{{ route('faculty.dashboard') }}"><i class="fas fa-chart-line" aria-hidden="true"></i>Dashboard</a></li>
     <li><a href="{{ route('faculty.rooms') }}"><i class="fas fa-door-open" aria-hidden="true"></i>Rooms</a></li>
-    <li><a href="{{ route('faculty.reservations') }}" @class(['active' => request()->routeIs('faculty.reservations')])><i class="fas fa-calendar-check" aria-hidden="true"></i>Reservations</a></li>
     <li><a href="{{ route('faculty.schedule') }}"><i class="fas fa-clock" aria-hidden="true"></i>Schedule</a></li>
     <li><a href="{{ route('faculty.attendance') }}"><i class="fas fa-clipboard-check" aria-hidden="true"></i>Attendance</a></li>
     <li><a href="{{ route('faculty.rfid.verification') }}"><i class="fas fa-id-card" aria-hidden="true"></i>RFID</a></li>

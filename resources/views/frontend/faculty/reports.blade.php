@@ -380,7 +380,6 @@ svg.lc{width:100%;overflow:visible;display:block}
         Rooms
       </a>
     </li>
-    <li><a href="{{ route('faculty.reservations') }}" class="{{ Request::routeIs('faculty.reservations') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-calendar-check"></i></span>Reservations</a></li>
     <li>
       <a href="{{ url('/faculty-schedule') }}"
          class="{{ Request::is('faculty-schedule') ? 'active' : '' }}">

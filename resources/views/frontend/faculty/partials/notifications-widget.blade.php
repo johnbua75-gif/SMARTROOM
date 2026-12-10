@@ -617,7 +617,6 @@ body.faculty-sidebar-collapsed .faculty-sidebar-toggle{right:-13px;transform:tra
     <div class="fac-mobile-panel">
       <a class="fac-mobile-link {{ request()->routeIs('faculty.dashboard') ? 'active' : '' }}" href="{{ route('faculty.dashboard') }}"><i class="fas fa-chart-line" aria-hidden="true"></i>Dashboard</a>
       <a class="fac-mobile-link {{ request()->routeIs('faculty.rooms') ? 'active' : '' }}" href="{{ route('faculty.rooms') }}"><i class="fas fa-door-open" aria-hidden="true"></i>Rooms</a>
-      <a class="fac-mobile-link {{ request()->routeIs('faculty.reservations') ? 'active' : '' }}" href="{{ route('faculty.reservations') }}"><i class="fas fa-calendar-check" aria-hidden="true"></i>Reservations</a>
       <a class="fac-mobile-link {{ request()->routeIs('faculty.schedule') ? 'active' : '' }}" href="{{ route('faculty.schedule') }}"><i class="fas fa-clock" aria-hidden="true"></i>Schedule</a>
       <a class="fac-mobile-link {{ request()->routeIs('faculty.attendance*') ? 'active' : '' }}" href="{{ route('faculty.attendance') }}"><i class="fas fa-clipboard-check" aria-hidden="true"></i>Attendance</a>
       <a class="fac-mobile-link {{ request()->routeIs('faculty.rfid.verification') ? 'active' : '' }}" href="{{ route('faculty.rfid.verification') }}"><i class="fas fa-id-card" aria-hidden="true"></i>RFID</a>
