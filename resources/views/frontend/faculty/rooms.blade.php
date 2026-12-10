@@ -29,7 +29,7 @@ function amenity_icon($amenity) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Room Availability – SmartDoor</title>
+<title>Room Availability – SmartRoom</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -736,7 +736,7 @@ body{
     <div class="logo-mark"><i class="fas fa-door-open"></i></div>
     <div class="logo-text">
       <span class="brand-psu">PSU</span>
-      <span class="brand-main">Smart<span>Door</span></span>
+      <span class="brand-main">Smart<span>Room</span></span>
     </div>
   </a>
 
@@ -753,6 +753,7 @@ body{
         <span class="nav-icon"><i class="fas fa-door-open"></i></span>Rooms
       </a>
     </li>
+    <li><a href="{{ route('faculty.reservations') }}" class="{{ Request::routeIs('faculty.reservations') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-calendar-check"></i></span>Reservations</a></li>
     <li>
       <a href="{{ url('/faculty-schedule') }}" class="{{ Request::is('faculty-schedule') ? 'active' : '' }}">
         <span class="nav-icon"><i class="fas fa-clock"></i></span>Schedule
@@ -780,6 +781,7 @@ body{
         <span class="nav-icon"><i class="fas fa-chart-bar"></i></span>Reports
       </a>
     </li>
+    <li><a href="{{ route('faculty.profile') }}" class="{{ Request::routeIs('faculty.profile') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-user"></i></span>My profile</a></li>
   </ul>
 
   <div class="sidebar-footer">

@@ -617,11 +617,13 @@ body.faculty-sidebar-collapsed .faculty-sidebar-toggle{right:-13px;transform:tra
     <div class="fac-mobile-panel">
       <a class="fac-mobile-link {{ request()->routeIs('faculty.dashboard') ? 'active' : '' }}" href="{{ route('faculty.dashboard') }}"><i class="fas fa-chart-line" aria-hidden="true"></i>Dashboard</a>
       <a class="fac-mobile-link {{ request()->routeIs('faculty.rooms') ? 'active' : '' }}" href="{{ route('faculty.rooms') }}"><i class="fas fa-door-open" aria-hidden="true"></i>Rooms</a>
+      <a class="fac-mobile-link {{ request()->routeIs('faculty.reservations') ? 'active' : '' }}" href="{{ route('faculty.reservations') }}"><i class="fas fa-calendar-check" aria-hidden="true"></i>Reservations</a>
       <a class="fac-mobile-link {{ request()->routeIs('faculty.schedule') ? 'active' : '' }}" href="{{ route('faculty.schedule') }}"><i class="fas fa-clock" aria-hidden="true"></i>Schedule</a>
       <a class="fac-mobile-link {{ request()->routeIs('faculty.attendance*') ? 'active' : '' }}" href="{{ route('faculty.attendance') }}"><i class="fas fa-clipboard-check" aria-hidden="true"></i>Attendance</a>
       <a class="fac-mobile-link {{ request()->routeIs('faculty.rfid.verification') ? 'active' : '' }}" href="{{ route('faculty.rfid.verification') }}"><i class="fas fa-id-card" aria-hidden="true"></i>RFID</a>
       <a class="fac-mobile-link {{ request()->routeIs('faculty.notifications') ? 'active' : '' }}" href="{{ route('faculty.notifications') }}"><i class="fas fa-bell" aria-hidden="true"></i>Notifications</a>
       <a class="fac-mobile-link {{ request()->routeIs('faculty.reports') ? 'active' : '' }}" href="{{ route('faculty.reports') }}"><i class="fas fa-chart-bar" aria-hidden="true"></i>Reports</a>
+      <a class="fac-mobile-link {{ request()->routeIs('faculty.profile') ? 'active' : '' }}" href="{{ route('faculty.profile') }}"><i class="fas fa-user" aria-hidden="true"></i>My profile</a>
       <form method="POST" action="{{ route('logout') }}">
         @csrf
         <button type="submit" class="fac-mobile-link"><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>Sign out</button>

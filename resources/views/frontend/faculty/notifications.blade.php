@@ -11,7 +11,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notifications - SmartDoor</title>
+    <title>Notifications - SmartRoom</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -95,11 +95,12 @@
 </head>
 <body>
 <aside class="sidebar">
-    <a href="{{ route('faculty.dashboard') }}" class="sidebar-logo"><div class="logo-mark"><i class="fas fa-door-open"></i></div><div class="logo-text"><span class="brand-psu">PSU</span><span class="brand-main">Smart<span>Door</span></span></div></a>
+    <a href="{{ route('faculty.dashboard') }}" class="sidebar-logo"><div class="logo-mark"><i class="fas fa-door-open"></i></div><div class="logo-text"><span class="brand-psu">PSU</span><span class="brand-main">Smart<span>Room</span></span></div></a>
     <span class="nav-section-label">Main Menu</span>
     <ul class="sidebar-nav">
         <li><a href="{{ url('/faculty_dashboard') }}" class="{{ Request::is('faculty_dashboard') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-chart-line"></i></span>Dashboard</a></li>
         <li><a href="{{ url('/rooms') }}" class="{{ Request::is('rooms*') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-door-open"></i></span>Rooms</a></li>
+        <li><a href="{{ route('faculty.reservations') }}" class="{{ Request::routeIs('faculty.reservations') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-calendar-check"></i></span>Reservations</a></li>
         <li><a href="{{ url('/faculty-schedule') }}" class="{{ Request::is('faculty-schedule') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-clock"></i></span>Schedule</a></li>
         <li><a href="{{ url('/attendance') }}" class="{{ Request::is('attendance*') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-clipboard-check"></i></span>Attendance</a></li>
     </ul>
@@ -108,6 +109,7 @@
         <li><a href="{{ route('faculty.rfid.verification') }}" class="{{ Request::is('rfid-verification') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-id-card"></i></span>RFID</a></li>
         <li><a href="{{ route('faculty.notifications') }}" class="active"><span class="nav-icon"><i class="fas fa-bell"></i></span>Notifications</a></li>
         <li><a href="{{ url('/reports') }}" class="{{ Request::is('reports*') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-chart-bar"></i></span>Reports</a></li>
+        <li><a href="{{ route('faculty.profile') }}" class="{{ Request::routeIs('faculty.profile') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-user"></i></span>My profile</a></li>
     </ul>
     <div class="sidebar-footer"><div class="user-widget"><div class="user-avatar">{{ htmlspecialchars($facultyInitials) }}</div><div class="user-widget-info"><div class="user-widget-name">{{ htmlspecialchars($facultyName) }}</div><div class="user-widget-role">{{ htmlspecialchars($facultyDept) }}</div></div></div><form method="POST" action="{{ url('/logout') }}">@csrf<button type="submit" class="sidebar-logout-btn"><i class="fas fa-arrow-right-from-bracket"></i>Sign Out</button></form></div>
 </aside>
@@ -118,11 +120,13 @@
         <div class="mobile-menu-panel">
             <a class="mobile-menu-link" href="{{ route('faculty.dashboard') }}"><i class="fas fa-chart-line" aria-hidden="true"></i>Dashboard</a>
             <a class="mobile-menu-link" href="{{ route('faculty.rooms') }}"><i class="fas fa-door-open" aria-hidden="true"></i>Rooms</a>
+            <a class="mobile-menu-link" href="{{ route('faculty.reservations') }}"><i class="fas fa-calendar-check" aria-hidden="true"></i>Reservations</a>
             <a class="mobile-menu-link" href="{{ route('faculty.schedule') }}"><i class="fas fa-clock" aria-hidden="true"></i>Schedule</a>
             <a class="mobile-menu-link" href="{{ route('faculty.attendance') }}"><i class="fas fa-clipboard-check" aria-hidden="true"></i>Attendance</a>
             <a class="mobile-menu-link" href="{{ route('faculty.rfid.verification') }}"><i class="fas fa-id-card" aria-hidden="true"></i>RFID</a>
             <a class="mobile-menu-link active" href="{{ route('faculty.notifications') }}" aria-current="page"><i class="fas fa-bell" aria-hidden="true"></i>Notifications</a>
             <a class="mobile-menu-link" href="{{ route('faculty.reports') }}"><i class="fas fa-chart-bar" aria-hidden="true"></i>Reports</a>
+            <a class="mobile-menu-link" href="{{ route('faculty.profile') }}"><i class="fas fa-user" aria-hidden="true"></i>My profile</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="mobile-menu-link"><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>Sign out</button>

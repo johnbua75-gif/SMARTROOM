@@ -9,7 +9,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RFID - SmartDoor</title>
+    <title>RFID - SmartRoom</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -106,12 +106,13 @@
 <aside class="sidebar">
     <a href="{{ url('/dashboard') }}" class="sidebar-logo">
         <div class="logo-mark"><i class="fas fa-door-open"></i></div>
-        <div class="logo-text"><span class="brand-psu">PSU</span><span class="brand-main">Smart<span>Door</span></span></div>
+        <div class="logo-text"><span class="brand-psu">PSU</span><span class="brand-main">Smart<span>Room</span></span></div>
     </a>
     <span class="nav-section-label">Main Menu</span>
     <ul class="sidebar-nav">
         <li><a href="{{ url('/faculty_dashboard') }}" class="{{ Request::is('faculty_dashboard') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-chart-line"></i></span>Dashboard</a></li>
         <li><a href="{{ url('/rooms') }}" class="{{ Request::is('rooms*') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-door-open"></i></span>Rooms</a></li>
+        <li><a href="{{ route('faculty.reservations') }}" class="{{ Request::routeIs('faculty.reservations') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-calendar-check"></i></span>Reservations</a></li>
         <li><a href="{{ url('/faculty-schedule') }}" class="{{ Request::is('faculty-schedule') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-clock"></i></span>Schedule</a></li>
         <li><a href="{{ url('/attendance') }}" class="{{ Request::is('attendance*') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-clipboard-check"></i></span>Attendance</a></li>
     </ul>
@@ -120,6 +121,7 @@
         <li><a href="{{ route('faculty.rfid.verification') }}" class="{{ Request::is('rfid-verification') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-id-card"></i></span>RFID</a></li>
         <li><a href="{{ route('faculty.notifications') }}" class="{{ Request::routeIs('faculty.notifications') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-bell"></i></span>Notifications</a></li>
         <li><a href="{{ url('/reports') }}" class="{{ Request::is('reports*') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-chart-bar"></i></span>Reports</a></li>
+        <li><a href="{{ route('faculty.profile') }}" class="{{ Request::routeIs('faculty.profile') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-user"></i></span>My profile</a></li>
     </ul>
     <div class="sidebar-footer">
         <div class="user-widget"><div class="user-avatar">{{ htmlspecialchars($facultyInitials) }}</div><div class="user-widget-info"><div class="user-widget-name">{{ htmlspecialchars($facultyName) }}</div><div class="user-widget-role">{{ htmlspecialchars($facultyDept) }}</div></div></div>

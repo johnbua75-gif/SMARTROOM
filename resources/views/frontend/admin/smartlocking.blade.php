@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SmartLocking – SmartDoor</title>
+<title>SmartLocking – SmartRoom</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
@@ -426,7 +426,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="page-header">
       <div class="page-header-icon"><i class="fas fa-shield-halved"></i></div>
       <div>
-        <h1>SmartDoor System</h1>
+        <h1>SmartRoom System</h1>
         <p>RFID-based access control with time-validated entry</p>
       </div>
     </div>
@@ -571,7 +571,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="instructor-card">
             <div class="rfid-card">
               <div class="rfid-row1">
-                <div class="rfid-system">SmartDoor System</div>
+                <div class="rfid-system">SmartRoom System</div>
                 <span class="rfid-status-badge {{ $statusClass }}">{{ $statusLabel }}</span>
               </div>
               <div class="rfid-number-label">Card Number</div>
@@ -643,7 +643,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <form class="settings-card" id="smartDoorSettingsForm">
           <div class="settings-card-header">
             <div>
-              <h2 id="settingsHeading">SmartDoor Settings</h2>
+              <h2 id="settingsHeading">SmartRoom Settings</h2>
               <p>Configure the controller and access behavior for your rooms.</p>
             </div>
             <span class="settings-status"><i class="fas fa-circle"></i> Controller online</span>
@@ -670,7 +670,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
             <h3>Reader connection</h3>
             <div class="settings-field-grid">
               <label class="settings-field">Reader device
-                <input aria-label="Reader name" name="reader_name" value="SmartDoor Reader 01" maxlength="100">
+                <input aria-label="Reader name" name="reader_name" value="SmartRoom Reader 01" maxlength="100">
               </label>
               <label class="settings-field">Heartbeat interval
                 <select aria-label="Heartbeat" name="heartbeat"><option value="15">Every 15 seconds</option><option value="30">Every 30 seconds</option><option value="60">Every minute</option></select>
@@ -691,7 +691,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
               <p>No lost-card reports.</p>
             @endforelse
             <h3>Notifications</h3>
-            <p>Choose which SmartDoor events should notify administrators.</p>
+            <p>Choose which SmartRoom events should notify administrators.</p>
             <div class="setting-row"><div><strong>Denied access alerts</strong><span>Notify admins when a card is rejected.</span></div><label class="switch"><input type="checkbox" name="denied_alerts" checked><span class="switch-slider"></span></label></div>
             <div class="setting-row"><div><strong>Reader offline alerts</strong><span>Notify admins when a controller misses its heartbeat.</span></div><label class="switch"><input type="checkbox" name="offline_alerts" checked><span class="switch-slider"></span></label></div>
             <div class="setting-row"><div><strong>Daily access summary</strong><span>Send a daily summary of access activity.</span></div><label class="switch"><input type="checkbox" name="daily_summary"><span class="switch-slider"></span></label></div>
@@ -769,7 +769,7 @@ function setActiveTab(tab) {
   settingsView.classList.toggle('is-visible', showSettings);
 }
 
-function loadSmartDoorSettings() {
+function loadSmartRoomSettings() {
   const savedSettings = JSON.parse(localStorage.getItem(settingsStorageKey) || '{}');
 
   Object.entries(savedSettings).forEach(([name, value]) => {
@@ -808,9 +808,9 @@ settingsForm.addEventListener('submit', (event) => {
   });
 
   localStorage.setItem(settingsStorageKey, JSON.stringify(values));
-  showToast('SmartDoor settings saved on this device.', 'success');
+  showToast('SmartRoom settings saved on this device.', 'success');
 });
-loadSmartDoorSettings();
+loadSmartRoomSettings();
 if (new URLSearchParams(window.location.search).get('tab') === 'settings') {
   setActiveTab('settings');
 }

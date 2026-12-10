@@ -10,7 +10,7 @@ $facultyInitials = $facultyInitials !== '' ? $facultyInitials : 'U';
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Recommendations - SmartDoor</title>
+<title>AI Recommendations - SmartRoom</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
@@ -427,7 +427,7 @@ body { font-family: 'Inter', sans-serif; background: var(-bg); color: var(-text)
     <div class="logo-mark"><i class="fas fa-door-open"></i></div>
     <div class="logo-text">
       <span class="brand-psu">PSU</span>
-      <span class="brand-main">Smart<span>Door</span></span>
+      <span class="brand-main">Smart<span>Room</span></span>
     </div>
   </a>
 
@@ -435,6 +435,7 @@ body { font-family: 'Inter', sans-serif; background: var(-bg); color: var(-text)
   <ul class="sidebar-nav">
     <li><a href="{{ url('/faculty_dashboard') }}" class="{{ Request::is('faculty_dashboard') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-chart-line"></i></span>Dashboard</a></li>
     <li><a href="{{ url('/rooms') }}" class="{{ Request::is('rooms*') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-door-open"></i></span>Rooms</a></li>
+    <li><a href="{{ route('faculty.reservations') }}" class="{{ Request::routeIs('faculty.reservations') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-calendar-check"></i></span>Reservations</a></li>
     <li><a href="{{ url('/faculty-schedule') }}" class="{{ Request::is('faculty-schedule') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-clock"></i></span>Schedule</a></li>
     <li><a href="{{ url('/attendance') }}" class="{{ Request::is('attendance*') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-clipboard-check"></i></span>Attendance</a></li>
   </ul>
@@ -444,6 +445,7 @@ body { font-family: 'Inter', sans-serif; background: var(-bg); color: var(-text)
     <li><a href="{{ route('faculty.rfid.verification') }}" class="{{ Request::is('rfid-verification') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-id-card"></i></span>RFID</a></li>
     <li><a href="{{ route('faculty.notifications') }}" class="{{ Request::routeIs('faculty.notifications') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-bell"></i></span>Notifications</a></li>
     <li><a href="{{ url('/reports') }}" class="{{ Request::is('reports*') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-chart-bar"></i></span>Reports</a></li>
+    <li><a href="{{ route('faculty.profile') }}" class="{{ Request::routeIs('faculty.profile') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-user"></i></span>My profile</a></li>
   </ul>
 
   <div class="sidebar-footer">

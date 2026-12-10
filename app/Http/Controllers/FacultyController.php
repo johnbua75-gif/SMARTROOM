@@ -22,6 +22,18 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FacultyController extends Controller
 {
+    public function reservations(): View
+    {
+        return view('frontend.faculty.reservations');
+    }
+
+    public function profile(Request $request): View
+    {
+        return view('frontend.faculty.faculty_profile', [
+            'faculty' => $request->user(),
+        ]);
+    }
+
     public function myReservations(Request $request): JsonResponse
     {
         $reservations = Reservation::query()

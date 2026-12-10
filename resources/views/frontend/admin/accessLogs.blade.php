@@ -455,7 +455,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="page-header">
       <div class="page-header-icon"><i class="fas fa-shield-halved"></i></div>
       <div>
-        <h1>SmartDoor System</h1>
+        <h1>SmartRoom System</h1>
         <p>RFID-based access control with time-validated entry</p>
       </div>
     </div>

@@ -3,7 +3,7 @@
     <div class="logo-mark">SR</div>
     <div class="logo-text">
       <span class="brand-psu">SmartRoom</span>
-      <span class="brand-main">SmartDoor <span>System</span></span>
+      <span class="brand-main">SmartRoom <span>System</span></span>
     </div>
   </a>
 

@@ -1,5 +1,5 @@
 {{-- resources/views/admin/classrooms/show.blade.php --}}
-{{-- IMPORTANT: This view is STANDALONE. Do NOT use layouts.app (it injects the SmartDoor sidebar). --}}
+{{-- IMPORTANT: This view is STANDALONE. Do NOT use layouts.app (it injects the SmartRoom sidebar). --}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

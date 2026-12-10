@@ -69,6 +69,8 @@ Route::middleware(['auth', 'active', 'password.changed', 'role:faculty'])->group
     Route::get('/faculty_dashboard', [FacultyController::class, 'dashboard'])->name('faculty.dashboard');
 
     Route::get('/rooms', [FacultyController::class, 'rooms'])->name('faculty.rooms');
+    Route::get('/faculty-reservations', [FacultyController::class, 'reservations'])->name('faculty.reservations');
+    Route::get('/faculty-profile', [FacultyController::class, 'profile'])->name('faculty.profile');
     Route::get('/rooms/export/csv', [FacultyController::class, 'exportRoomsCsv'])->name('faculty.rooms.export.csv');
     Route::get('/rfid-verification', [FacultyController::class, 'rfidVerification'])->name('faculty.rfid.verification');
     Route::get('/faculty-notifications', [FacultyController::class, 'notifications'])->name('faculty.notifications');

@@ -64,7 +64,7 @@ $attendanceCards = collect($courses ?? [])->map(function ($course) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Attendance — SmartDoor</title>
+  <title>Attendance — SmartRoom</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -395,7 +395,7 @@ $attendanceCards = collect($courses ?? [])->map(function ($course) {
     <div class="logo-mark"><i class="fas fa-door-open"></i></div>
     <div class="logo-text">
       <span class="brand-psu">PSU</span>
-      <span class="brand-main">Smart<span>Door</span></span>
+      <span class="brand-main">Smart<span>Room</span></span>
     </div>
   </a>
 
@@ -411,6 +411,7 @@ $attendanceCards = collect($courses ?? [])->map(function ($course) {
         <span class="nav-icon"><i class="fas fa-door-open"></i></span>Rooms
       </a>
     </li>
+    <li><a href="{{ route('faculty.reservations') }}" class="{{ Request::routeIs('faculty.reservations') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-calendar-check"></i></span>Reservations</a></li>
     <li>
       <a href="{{ url('/faculty-schedule') }}" class="{{ Request::is('faculty-schedule') ? 'active' : '' }}">
         <span class="nav-icon"><i class="fas fa-clock"></i></span>Schedule
@@ -437,6 +438,7 @@ $attendanceCards = collect($courses ?? [])->map(function ($course) {
         <span class="nav-icon"><i class="fas fa-chart-bar"></i></span>Reports
       </a>
     </li>
+    <li><a href="{{ route('faculty.profile') }}" class="{{ Request::routeIs('faculty.profile') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-user"></i></span>My profile</a></li>
   </ul>
 
   <div class="sidebar-footer">

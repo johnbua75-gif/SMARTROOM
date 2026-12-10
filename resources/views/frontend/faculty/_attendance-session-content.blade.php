@@ -45,7 +45,7 @@ $lateCount    = max(0, ($stats['total'] - $stats['present'] - $stats['absent'] -
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ $session['course_code'] ?? 'Session' }} – Attendance · SmartDoor</title>
+<title>{{ $session['course_code'] ?? 'Session' }} – Attendance · SmartRoom</title>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -269,13 +269,14 @@ body { font-family: var(--font-body); background: var(--bg); color: var(--text);
     <div class="logo-mark"><i class="fas fa-door-open"></i></div>
     <div class="logo-text">
       <span class="brand-psu">PSU</span>
-      <span class="brand-main">Smart<span>Door</span></span>
+      <span class="brand-main">Smart<span>Room</span></span>
     </div>
   </a>
   <span class="nav-section-label">Main</span>
   <ul class="sidebar-nav">
     <li><a href="{{ url('/faculty_dashboard') }}" class="{{ Request::is('faculty_dashboard') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-chart-line"></i></span>Dashboard</a></li>
     <li><a href="{{ url('/rooms') }}" class="{{ Request::is('rooms*') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-door-open"></i></span>Rooms</a></li>
+    <li><a href="{{ route('faculty.reservations') }}" class="{{ Request::routeIs('faculty.reservations') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-calendar-check"></i></span>Reservations</a></li>
     <li><a href="{{ url('/faculty-schedule') }}" class="{{ Request::is('faculty-schedule') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-clock"></i></span>Schedule</a></li>
     <li><a href="{{ url('/attendance') }}" class="active"><span class="nav-icon"><i class="fas fa-clipboard-check"></i></span>Attendance</a></li>
   </ul>
@@ -285,6 +286,7 @@ body { font-family: var(--font-body); background: var(--bg); color: var(--text);
     <li><a href="{{ route('faculty.notifications') }}" class="{{ Request::routeIs('faculty.notifications') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-bell"></i></span>Notifications</a></li>
     <li><a href="{{ url('/ai-recommendations') }}" class="{{ Request::is('ai-recommendations') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-robot"></i></span>AI Recommendations</a></li>
     <li><a href="{{ url('/reports') }}" class="{{ Request::is('reports*') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-chart-bar"></i></span>Reports</a></li>
+    <li><a href="{{ route('faculty.profile') }}" class="{{ Request::routeIs('faculty.profile') ? 'active' : '' }}"><span class="nav-icon"><i class="fas fa-user"></i></span>My profile</a></li>
   </ul>
   <div class="sidebar-footer">
     <div class="user-widget">

@@ -295,7 +295,7 @@ $nav = [
     let url;
     try { url = new URL(decodedText, window.location.origin); } catch (error) { throw new Error('Invalid QR code.'); }
     if (url.origin !== window.location.origin || !url.pathname.startsWith('/attendance/checkin/')) {
-      throw new Error('This QR code is not a SmartDoor attendance code.');
+      throw new Error('This QR code is not a SmartRoom attendance code.');
     }
 
     await stopQrScanner();

@@ -12,7 +12,7 @@
     <div class="logo-mark"><i class="bi bi-door-open-fill"></i></div>
     <div class="logo-text">
       <span class="brand-psu">PSU</span>
-      <span class="brand-main">Smart<span>Door</span></span>
+      <span class="brand-main">Smart<span>Room</span></span>
     </div>
   </a>
 
