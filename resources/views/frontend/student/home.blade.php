@@ -277,6 +277,24 @@ $todaySchedules = collect($todaySchedules ?? []);
     .student-week-content .student-week-action-secondary:hover { background:#e1e8f7; color:#0b1640; }
     @media (max-width: 1000px) { .student-dashboard-overview { grid-template-columns:minmax(0,1.25fr) minmax(250px,.85fr); gap:14px; } }
     @media (max-width: 820px) { .student-dashboard-overview { grid-template-columns:1fr; } }
+    .student-dashboard-lower { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(260px,.9fr); align-items:start; gap:18px; margin-bottom:22px; }
+    .student-schedule-panel, .student-quick-actions { padding:18px; border:1px solid #e4e9f2; border-radius:14px; background:#fff; box-shadow:0 3px 12px rgba(15,23,42,.04); }
+    .student-section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .student-section-heading h2 { margin:0; color:#0b1640; font-size:.94rem; font-weight:800; }
+    .student-section-heading p { margin:4px 0 0; color:#7a849a; font-size:.68rem; }
+    .student-section-link { display:inline-flex; min-height:32px; align-items:center; gap:6px; padding:0 9px; border-radius:8px; background:#f0f3fa; color:#17265f; font-size:.67rem; font-weight:700; text-decoration:none; white-space:nowrap; }
+    .student-section-link:hover { background:#e1e8f7; color:#0b1640; }
+    .student-schedule-panel .schedule-row { padding:10px 8px !important; margin-bottom:4px !important; border-bottom:1px solid #edf0f5; border-radius:8px; }
+    .student-schedule-panel .schedule-row:last-of-type { border-bottom-color:transparent; }
+    .student-quick-actions-list { display:grid; gap:9px; }
+    .student-quick-actions-list .qa-card { min-width:0; margin:0 !important; padding:11px 12px; border-radius:10px !important; color:inherit; text-decoration:none; }
+    .student-quick-actions-list .qa-icon { width:38px; height:38px; border-radius:10px; font-size:1.05rem; }
+    .student-quick-actions-list .qa-card > div:nth-child(2) { min-width:0; }
+    .student-quick-actions-list .qa-card .fw-semibold { color:#17233f; }
+    .student-quick-actions-list .qa-arrow { flex:0 0 auto; }
+    .student-quick-actions .notice-card { margin-top:12px; padding:12px; border-radius:10px; box-shadow:none; background:#f8faff; }
+    .student-quick-actions .notice-card .qa-icon { width:34px; height:34px; border-radius:9px; font-size:.95rem; }
+    @media (max-width: 940px) { .student-dashboard-lower { grid-template-columns:1fr; gap:14px; } }
     @media (max-width: 768px) {
       .student-dashboard-topbar { margin-bottom:18px; }
       .student-dashboard-breadcrumbs { margin-bottom:15px; }
@@ -490,80 +508,83 @@ $todaySchedules = collect($todaySchedules ?? []);
       @endif
     @endif
 
-    <!-- Schedule + Quick Actions -->
-    <div class="row g-4">
-
-      <!-- Today's Schedule -->
-      <div class="col-lg-7">
-        <div class="bg-white rounded-4 p-4 border">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="panel-title mb-0">Today's Schedule</h2>
+    <div class="student-dashboard-lower">
+      <section class="student-schedule-panel" aria-labelledby="studentScheduleHeading">
+        <div class="student-section-heading">
+          <div>
+            <h2 id="studentScheduleHeading">Today's schedule</h2>
+            <p>Your enrolled classes for today</p>
           </div>
-          @php($todayRows = collect($todaySchedules ?? []))
-          @forelse ($todayRows as $row)
-            <a href="{{ route('student.schedule') }}" class="schedule-row d-flex align-items-center gap-3 p-2 mb-2 text-decoration-none text-reset">
-              <div class="time-badge {{ \Carbon\Carbon::parse($row->start_at)->greaterThan(now()) ? 'am' : 'pm' }}">
-                {{ \Carbon\Carbon::parse($row->start_at)->format('H:i') }}<br>{{ \Carbon\Carbon::parse($row->start_at)->format('A') }}
-              </div>
-              <div class="flex-grow-1">
-                <div class="fw-semibold small">
-                  {{ $row->course?->code ?? $row->course_code ?? 'Course' }}
-                  <span class="badge course-badge ms-1">{{ $row->block_section ?? 'N/A' }}</span>
-                  @if (\Carbon\Carbon::parse($row->start_at)->greaterThan(now()))
-                    <span class="badge soon-badge ms-1">SOON</span>
-                  @endif
-                </div>
-                <div class="text-muted" style="font-size:.75rem">
-                  <i class="bi bi-person me-1"></i>{{ $row->course?->instructor?->name ?? $row->faculty_name ?? 'Faculty' }}
-                  <i class="bi bi-geo-alt ms-2 me-1"></i>{{ $row->classroom?->name ?? $row->classroom_name ?? 'Room TBA' }}
-                </div>
-              </div>
-              <i class="bi bi-chevron-right text-muted"></i>
-            </a>
-          @empty
-            <div class="home-empty">
-              <div class="home-empty-icon"><i class="bi bi-calendar-check"></i></div>
-              <div class="fw-semibold text-dark">No enrolled classes today</div>
-              <p class="small mb-3">Your schedule is clear for today.</p>
-            </div>
-          @endforelse
+          <a href="{{ route('student.schedule') }}" class="student-section-link">Full schedule <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
         </div>
-      </div>
+        @php($todayRows = collect($todaySchedules ?? []))
+        @forelse ($todayRows as $row)
+          <a href="{{ route('student.schedule') }}" class="schedule-row d-flex align-items-center gap-3 p-2 mb-2 text-decoration-none text-reset">
+            <div class="time-badge {{ \Carbon\Carbon::parse($row->start_at)->greaterThan(now()) ? 'am' : 'pm' }}">
+              {{ \Carbon\Carbon::parse($row->start_at)->format('H:i') }}<br>{{ \Carbon\Carbon::parse($row->start_at)->format('A') }}
+            </div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold small">
+                {{ $row->course?->code ?? $row->course_code ?? 'Course' }}
+                <span class="badge course-badge ms-1">{{ $row->block_section ?? 'N/A' }}</span>
+                @if (\Carbon\Carbon::parse($row->start_at)->greaterThan(now()))
+                  <span class="badge soon-badge ms-1">SOON</span>
+                @endif
+              </div>
+              <div class="text-muted" style="font-size:.75rem">
+                <i class="bi bi-person me-1"></i>{{ $row->course?->instructor?->name ?? $row->faculty_name ?? 'Faculty' }}
+                <i class="bi bi-geo-alt ms-2 me-1"></i>{{ $row->classroom?->name ?? $row->classroom_name ?? 'Room TBA' }}
+              </div>
+            </div>
+            <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+          </a>
+        @empty
+          <div class="home-empty">
+            <div class="home-empty-icon"><i class="bi bi-calendar-check" aria-hidden="true"></i></div>
+            <div class="fw-semibold text-dark">No enrolled classes today</div>
+            <p class="small mb-3">Your schedule is clear for today.</p>
+          </div>
+        @endforelse
+      </section>
 
-      <!-- Quick Actions -->
-      <div class="col-lg-5">
-        <h2 class="panel-title mb-3">Quick Actions</h2>
+      <section class="student-quick-actions" aria-labelledby="studentQuickActionsHeading">
+        <div class="student-section-heading">
+          <div>
+            <h2 id="studentQuickActionsHeading">Quick actions</h2>
+            <p>Common tasks, one tap away</p>
+          </div>
+        </div>
+        <div class="student-quick-actions-list">
+          <a href="{{ route('student.checkingRoom') }}" class="qa-card d-flex align-items-center gap-3">
+            <div class="qa-icon"><i class="bi bi-building" aria-hidden="true"></i></div>
+            <div><div class="fw-semibold small">Find Available Rooms</div><div class="text-muted" style="font-size:.75rem">Search for vacant classrooms</div></div>
+            <i class="bi bi-arrow-right qa-arrow" aria-hidden="true"></i>
+          </a>
 
-        <a href="{{ route('student.checkingRoom') }}" class="qa-card mb-3 d-flex align-items-center gap-3" style="text-decoration: none; color: inherit;">
-          <div class="qa-icon"><i class="bi bi-building"></i></div>
-          <div><div class="fw-semibold small">Find Available Rooms</div><div class="text-muted" style="font-size:.75rem">Search for vacant classrooms</div></div>
-          <i class="bi bi-arrow-right qa-arrow"></i>
-        </a>
+          <a href="{{ route('student.courses') }}" class="qa-card d-flex align-items-center gap-3">
+            <div class="qa-icon"><i class="bi bi-journal-bookmark" aria-hidden="true"></i></div>
+            <div><div class="fw-semibold small">Browse Courses</div><div class="text-muted" style="font-size:.75rem">Review available subjects</div></div>
+            <i class="bi bi-arrow-right qa-arrow" aria-hidden="true"></i>
+          </a>
 
-        <a href="{{ route('student.courses') }}" class="qa-card mb-3 d-flex align-items-center gap-3" style="text-decoration: none; color: inherit;">
-          <div class="qa-icon"><i class="bi bi-journal-bookmark"></i></div>
-          <div><div class="fw-semibold small">Browse Courses</div><div class="text-muted" style="font-size:.75rem">Review available subjects</div></div>
-          <i class="bi bi-arrow-right qa-arrow"></i>
-        </a>
-
-        <a href="{{ route('student.attendance') }}" class="qa-card mb-3 d-flex align-items-center gap-3" style="text-decoration: none; color: inherit;">
-          <div class="qa-icon"><i class="bi bi-clipboard-check"></i></div>
-          <div><div class="fw-semibold small">Check Attendance</div><div class="text-muted" style="font-size:.75rem">View records or check in</div></div>
-          <i class="bi bi-arrow-right qa-arrow"></i>
-        </a>
+          <a href="{{ route('student.attendance') }}" class="qa-card d-flex align-items-center gap-3">
+            <div class="qa-icon"><i class="bi bi-clipboard-check" aria-hidden="true"></i></div>
+            <div><div class="fw-semibold small">Check Attendance</div><div class="text-muted" style="font-size:.75rem">View records or check in</div></div>
+            <i class="bi bi-arrow-right qa-arrow" aria-hidden="true"></i>
+          </a>
+        </div>
 
         <div class="notice-card">
           <div class="d-flex gap-2 align-items-start">
-            <div class="qa-icon flex-shrink-0"><i class="bi bi-info-circle"></i></div>
+            <div class="qa-icon flex-shrink-0"><i class="bi bi-info-circle" aria-hidden="true"></i></div>
             <div>
               <div class="fw-semibold small">Stay up to date</div>
               <p class="text-muted mb-0" style="font-size:.78rem">Room changes and attendance updates will appear here when they are available.</p>
             </div>
           </div>
         </div>
-
-      </div>
-    </div><!-- /row -->
+      </section>
+    </div>
   </main>
 </div>
 <script>
