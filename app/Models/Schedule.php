@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Schedule extends Model
 {
     use HasFactory;
+
+    public const ACCESS_GRACE_PERIOD_MINUTES = 5;
 
     protected $fillable = [
         'classroom_id',
@@ -50,6 +53,15 @@ class Schedule extends Model
     public function instructor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'instructor_user_id');
+    }
+
+    public function scopeValidForAccessAt(Builder $query, Carbon $accessedAt): void
+    {
+        $graceCutoff = $accessedAt->copy()->subMinutes(self::ACCESS_GRACE_PERIOD_MINUTES);
+
+        $query->where('day_of_week', $accessedAt->dayOfWeek)
+            ->whereTime('start_at', '<=', $accessedAt->format('H:i:s'))
+            ->whereTime('end_at', '>=', $graceCutoff->format('H:i:s'));
     }
 
     public function scopeForInstructor(Builder $query, int $instructorUserId): void

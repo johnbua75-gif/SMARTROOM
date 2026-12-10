@@ -359,6 +359,80 @@ it('allows access during the instructor official class schedule', function () {
         ->assertJsonPath('schedule_id', 1);
 });
 
+it('allows official class access for five minutes after the scheduled end', function () {
+    $instructor = User::factory()->create([
+        'role' => 'faculty',
+        'status' => 'active',
+    ]);
+    $classroom = Classroom::create([
+        'name' => 'Grace Period Room',
+        'building' => 'Main Building',
+        'access_mode' => 'esp32',
+    ]);
+    $card = AccessCard::create([
+        'user_id' => $instructor->id,
+        'card_number' => 'GRACE-PERIOD-CARD',
+        'rfid_uid' => 'AA:BB:CC:DD',
+        'status' => 'active',
+    ]);
+    $course = Course::create([
+        'code' => 'GRACE101',
+        'title' => 'Grace Period Test',
+        'instructor_user_id' => $instructor->id,
+    ]);
+    $scheduledEnd = Carbon::parse('2026-09-19 15:00:00');
+
+    Schedule::create([
+        'classroom_id' => $classroom->id,
+        'course_id' => $course->id,
+        'start_at' => $scheduledEnd->copy()->startOfDay()->setTime(13, 0),
+        'end_at' => $scheduledEnd,
+        'day_of_week' => $scheduledEnd->dayOfWeek,
+        'status' => 'scheduled',
+    ]);
+
+    $credential = accessCardManagementDeviceCredential($classroom, 'grace-period-door');
+    $graceEndsAt = $scheduledEnd->copy()->addMinutes(Schedule::ACCESS_GRACE_PERIOD_MINUTES);
+    $this->travelTo($graceEndsAt);
+
+    $this->withToken($credential)
+        ->getJson('/api/v1/device/reservations/check?user_id='.$instructor->id.'&rfid_uid='.$card->rfid_uid)
+        ->assertOk()
+        ->assertJsonPath('allowed', true);
+
+    $this->withToken($credential)
+        ->postJson('/api/v1/device/access-logs', [
+            'classroom_id' => $classroom->id,
+            'user_id' => $instructor->id,
+            'direction' => 'exit',
+            'result' => 'granted',
+            'accessed_at' => $graceEndsAt->toIso8601String(),
+            'metadata' => ['method' => 'RFID', 'rfid_uid' => $card->rfid_uid],
+        ])
+        ->assertSuccessful()
+        ->assertJsonPath('data.result', 'granted');
+
+    $afterGraceEndsAt = $graceEndsAt->copy()->addSecond();
+    $this->travelTo($afterGraceEndsAt);
+
+    $this->withToken($credential)
+        ->getJson('/api/v1/device/reservations/check?user_id='.$instructor->id.'&rfid_uid='.$card->rfid_uid)
+        ->assertOk()
+        ->assertJsonPath('allowed', false);
+
+    $this->withToken($credential)
+        ->postJson('/api/v1/device/access-logs', [
+            'classroom_id' => $classroom->id,
+            'user_id' => $instructor->id,
+            'direction' => 'exit',
+            'result' => 'granted',
+            'accessed_at' => $afterGraceEndsAt->toIso8601String(),
+            'metadata' => ['method' => 'RFID', 'rfid_uid' => $card->rfid_uid],
+        ])
+        ->assertSuccessful()
+        ->assertJsonPath('data.result', 'denied');
+});
+
 it('resolves the faculty owner when an RFID scan is logged by UID', function () {
     $instructor = User::factory()->create([
         'role' => 'faculty',

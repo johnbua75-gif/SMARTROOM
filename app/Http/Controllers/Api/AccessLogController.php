@@ -130,9 +130,7 @@ class AccessLogController extends Controller
             $officialSchedule = Schedule::query()
                 ->where('classroom_id', $classroomId)
                 ->whereIn('status', ['scheduled', 'ongoing'])
-                ->where('day_of_week', $accessedAt->dayOfWeek)
-                ->whereTime('start_at', '<=', $accessedAt->format('H:i:s'))
-                ->whereTime('end_at', '>=', $accessedAt->format('H:i:s'))
+                ->validForAccessAt($accessedAt)
                 ->forInstructor((int) $userId)
                 ->exists();
 

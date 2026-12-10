@@ -275,9 +275,7 @@ class ReservationController extends Controller
         $officialSchedule = Schedule::query()
             ->where('classroom_id', $classroomId)
             ->whereIn('status', ['scheduled', 'ongoing'])
-            ->where('day_of_week', $now->dayOfWeek)
-            ->whereTime('start_at', '<=', $now->format('H:i:s'))
-            ->whereTime('end_at', '>=', $now->format('H:i:s'))
+            ->validForAccessAt($now)
             ->forInstructor($userId)
             ->with(['course', 'courseOffering.instructor'])
             ->first();
